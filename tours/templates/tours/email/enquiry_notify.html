@@ -1,0 +1,37 @@
+{% extends "tours/email/base.html" %}
+{% block badge %}New enquiry{% endblock %}
+{% block content %}
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8f510a;font-weight:bold;">{{ e.get_source_display }}</p>
+<h1 style="margin:0 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;color:#1c1d16;font-weight:normal;">{{ e.full_name }}{% if e.country %} <span style="color:#6d6f63;font-size:18px;">· {{ e.country }}</span>{% endif %}</h1>
+<p style="margin:0 0 22px;font-size:16px;line-height:24px;">is interested in <strong style="color:#1c1d16;">{{ e.subject }}</strong></p>
+
+{% if departure %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;background:#fbf1e1;border-left:4px solid #b0650c;border-radius:0 10px 10px 0;">
+  <tr><td style="padding:14px 16px;font-size:14px;line-height:21px;">
+    <strong style="color:#1c1d16;">Group departure:</strong> {{ departure.start_date|date:"d M Y" }}{% if departure.end_date %} – {{ departure.end_date|date:"d M Y" }}{% endif %}<br>
+    {{ departure.price|floatformat:0 }} USD per person · {{ departure.spaces_left }} of {{ departure.total_spaces }} spaces left
+  </td></tr>
+</table>
+{% endif %}
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #e6dfcf;border-radius:12px;border-collapse:separate;font-size:14px;line-height:20px;">
+  {% for label, value in rows %}
+  <tr>
+    <td width="36%" style="padding:11px 14px;color:#6d6f63;{% if not forloop.last %}border-bottom:1px solid #efe9dc;{% endif %}vertical-align:top;">{{ label }}</td>
+    <td style="padding:11px 14px;color:#1c1d16;font-weight:bold;{% if not forloop.last %}border-bottom:1px solid #efe9dc;{% endif %}vertical-align:top;">{{ value|default:"—" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% if e.message %}
+<p style="margin:22px 0 8px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8f510a;font-weight:bold;">Message</p>
+<div style="background:#f7f3ea;border-radius:12px;padding:16px;font-size:15px;line-height:23px;color:#1c1d16;white-space:pre-line;">{{ e.message }}</div>
+{% endif %}
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 8px;"><tr>
+  <td style="border-radius:10px;background:#b0650c;"><a href="mailto:{{ e.email }}?subject={{ reply_subject|urlencode }}" style="display:inline-block;padding:13px 20px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">Reply by email</a></td>
+  <td width="10"></td>
+  {% if wa_number %}<td style="border-radius:10px;background:#147d3c;"><a href="https://wa.me/{{ wa_number }}" style="display:inline-block;padding:13px 20px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">WhatsApp {{ first_name }}</a></td>{% endif %}
+</tr></table>
+<p style="margin:12px 0 22px;font-size:13px;"><a href="{{ admin_url }}" style="color:#8f510a;">Open this enquiry in the dashboard →</a></p>
+{% endblock %}

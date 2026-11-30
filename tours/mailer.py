@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 
 from django.conf import settings
-from django.core.mail import EmailMessage
+from django.core.mail import EmailMultiAlternatives
 
 log = logging.getLogger("tours")
 
@@ -30,13 +30,15 @@ def backend_name():
     return "none"
 
 
-def _send_brevo(subject, body, to, reply_to=None, from_email=None, from_name=None):
+def _send_brevo(subject, body, to, reply_to=None, from_email=None, from_name=None, html=None):
     payload = {
         "sender": {"email": from_email or settings.DEFAULT_FROM_EMAIL, "name": from_name or settings.EMAIL_FROM_NAME},
         "to": [{"email": addr} for addr in to],
         "subject": subject,
         "textContent": body,
     }
+    if html:
+        payload["htmlContent"] = html
     if reply_to:
         payload["replyTo"] = {"email": reply_to}
     req = urllib.request.Request(
@@ -52,21 +54,22 @@ def _send_brevo(subject, body, to, reply_to=None, from_email=None, from_name=Non
         raise RuntimeError(f"Brevo error {e.code}: {e.read().decode(errors='replace')[:500]}") from None
 
 
-def _send_django(subject, body, to, reply_to=None, from_email=None, from_name=None):
-    sender = from_email or settings.DEFAULT_FROM_EMAIL
-    if from_name:
-        sender = f"{from_name} <{sender}>"
-    EmailMessage(subject, body, sender, to, reply_to=[reply_to] if reply_to else None).send(fail_silently=False)
+def _send_django(subject, body, to, reply_to=None, from_email=None, from_name=None, html=None):
+    sender = f"{from_name or settings.EMAIL_FROM_NAME} <{from_email or settings.DEFAULT_FROM_EMAIL}>"
+    msg = EmailMultiAlternatives(subject, body, sender, to, reply_to=[reply_to] if reply_to else None)
+    if html:
+        msg.attach_alternative(html, "text/html")
+    msg.send(fail_silently=False)
 
 
-def send(subject, body, to, reply_to=None, raise_errors=False):
+def send(subject, body, to, reply_to=None, raise_errors=False, html=None):
     """Send a plain-text email. Errors are logged (or raised when raise_errors=True)."""
     to = [addr for addr in to if addr]
     if not to:
         return False
     fn = _send_brevo if settings.BREVO_API_KEY else _send_django
     try:
-        fn(subject, body, to, reply_to=reply_to)
+        fn(subject, body, to, reply_to=reply_to, html=html)
         log.info("Email sent via %s to %s: %s", backend_name(), ", ".join(to), subject)
         return True
     except Exception:

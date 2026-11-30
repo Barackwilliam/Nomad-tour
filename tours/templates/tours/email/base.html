@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#efe9dc;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efe9dc;">{{ preheader }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#efe9dc;">
+  <tr><td align="center" style="padding:28px 12px;">
+    <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#3d3f35;">
+      <!-- header -->
+      <tr><td style="background:#15170f;padding:22px 28px;" align="left">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+          <td><a href="{{ site_url }}" style="text-decoration:none;"><img src="{{ logo_url }}" width="170" alt="{{ site.company_name }}" style="display:block;width:170px;max-width:170px;height:auto;border:0;"></a></td>
+          <td align="right" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e3b264;">{% block badge %}{% endblock %}</td>
+        </tr></table>
+      </td></tr>
+      {% block hero %}{% endblock %}
+      <tr><td style="padding:30px 28px 8px;">{% block content %}{% endblock %}</td></tr>
+      <!-- footer -->
+      <tr><td style="padding:22px 28px 26px;background:#f7f3ea;border-top:1px solid #e6dfcf;font-size:13px;line-height:20px;color:#6d6f63;">
+        <strong style="color:#1c1d16;">{{ site.company_name }}</strong><br>
+        {{ site.address }}<br>
+        <a href="tel:{{ site.phone_link }}" style="color:#8f510a;text-decoration:none;">{{ site.phone }}</a>{% if site.phone_2 %} · <a href="tel:{{ site.phone_2_link }}" style="color:#8f510a;text-decoration:none;">{{ site.phone_2 }}</a>{% endif %}
+        · <a href="mailto:{{ site.email }}" style="color:#8f510a;text-decoration:none;">{{ site.email }}</a><br>
+        <a href="{{ site_url }}" style="color:#8f510a;text-decoration:none;">{{ site_host }}</a>
+        {% if site.slogan %}<p style="margin:12px 0 0;font-family:Georgia,'Times New Roman',serif;font-style:italic;color:#8f510a;">{{ site.slogan }}</p>{% endif %}
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

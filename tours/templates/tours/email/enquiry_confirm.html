@@ -1,0 +1,34 @@
+{% extends "tours/email/base.html" %}
+{% block badge %}Enquiry received{% endblock %}
+{% block hero %}
+{% if hero_url %}<tr><td style="padding:0;"><img src="{{ hero_url }}" width="600" alt="{{ e.subject }}" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>{% endif %}
+{% endblock %}
+{% block content %}
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:34px;color:#1c1d16;font-weight:normal;">Asante sana, {{ first_name }}!</h1>
+<p style="margin:0 0 16px;font-size:16px;line-height:25px;">Thank you for contacting {{ site.company_name }}. We have received your enquiry about <strong style="color:#1c1d16;">{{ e.subject }}</strong>. Our team in Moshi will reply <strong style="color:#1c1d16;">within 24 hours</strong> with availability and a free, personalised quote.</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;background:#15170f;border-radius:12px;">
+  <tr><td style="padding:18px 20px;">
+    <p style="margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#e3b264;font-weight:bold;">Your request</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px;line-height:22px;color:#e9e4d6;">
+      <tr><td width="40%" style="color:#b7b2a3;">Trip</td><td style="color:#ffffff;font-weight:bold;">{{ e.subject }}</td></tr>
+      <tr><td style="color:#b7b2a3;">Travel date</td><td style="color:#ffffff;font-weight:bold;">{% if e.travel_date %}{{ e.travel_date|date:"d F Y" }}{% else %}Flexible{% endif %}</td></tr>
+      <tr><td style="color:#b7b2a3;">Travellers</td><td style="color:#ffffff;font-weight:bold;">{{ e.adults }} adult{{ e.adults|pluralize }}{% if e.children %}, {{ e.children }} child{{ e.children|pluralize:"ren" }}{% endif %}</td></tr>
+    </table>
+  </td></tr>
+</table>
+
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8f510a;font-weight:bold;">What happens next</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:15px;line-height:22px;margin:0 0 22px;">
+  <tr><td width="34" valign="top" style="padding:6px 0;"><span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:12px;background:#b0650c;color:#fff;text-align:center;font-size:13px;font-weight:bold;">1</span></td><td style="padding:6px 0;">We check availability and may ask a question or two.</td></tr>
+  <tr><td valign="top" style="padding:6px 0;"><span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:12px;background:#b0650c;color:#fff;text-align:center;font-size:13px;font-weight:bold;">2</span></td><td style="padding:6px 0;">You receive a free itinerary with a clear price.</td></tr>
+  <tr><td valign="top" style="padding:6px 0;"><span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:12px;background:#b0650c;color:#fff;text-align:center;font-size:13px;font-weight:bold;">3</span></td><td style="padding:6px 0;">We adjust it until it is perfect, then you book with a deposit.</td></tr>
+</table>
+
+<p style="margin:0 0 14px;font-size:15px;line-height:23px;">Need a faster answer? Our team replies quickly on WhatsApp.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 10px;"><tr>
+  <td style="border-radius:10px;background:#147d3c;"><a href="{{ wa_url }}" style="display:inline-block;padding:13px 22px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;">Chat on WhatsApp</a></td>
+  {% if tour_url %}<td width="10"></td><td style="border-radius:10px;border:1.5px solid #b0650c;"><a href="{{ tour_url }}" style="display:inline-block;padding:12px 20px;font-size:15px;font-weight:bold;color:#8f510a;text-decoration:none;">View your trip</a></td>{% endif %}
+</tr></table>
+<p style="margin:22px 0 22px;font-size:15px;line-height:23px;">Karibu Tanzania,<br><strong style="color:#1c1d16;">The {{ site.company_name }} team</strong></p>
+{% endblock %}

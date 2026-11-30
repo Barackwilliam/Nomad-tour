@@ -7,7 +7,9 @@ from django.contrib import messages
 from django.db.models import F, Min, Q
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
@@ -30,44 +32,91 @@ DURATION_FILTERS = [
 # ---------------------------------------------------------------------------
 # Enquiry handling (shared by every form on the site)
 # ---------------------------------------------------------------------------
+def _travellers(e):
+    text = f"{e.adults} adult{'s' if e.adults != 1 else ''}"
+    if e.children:
+        text += f", {e.children} child{'ren' if e.children != 1 else ''}"
+    return text
+
+
+def _email_context(enquiry, site):
+    from urllib.parse import urlparse
+
+    from django.templatetags.static import static
+
+    def absolute(url):
+        return url if url.startswith("http") else settings.SITE_URL + url
+
+    logo = site.logo.url if site.logo else static("tours/img/logo-white.png")
+    tour = enquiry.tour
+    hero = ""
+    if tour and tour.image:
+        hero = tour.image.url
+    elif site.hero_image:
+        hero = site.hero_image.url
+    return {
+        "e": enquiry,
+        "site": site,
+        "departure": enquiry.departure,
+        "first_name": enquiry.full_name.split(" ")[0],
+        "site_url": settings.SITE_URL,
+        "site_host": urlparse(settings.SITE_URL).netloc,
+        "logo_url": absolute(logo),
+        "hero_url": absolute(hero) if hero else "",
+        "tour_url": absolute(tour.get_absolute_url()) if tour else "",
+        "wa_url": site.whatsapp_url,
+        "wa_number": "".join(ch for ch in enquiry.phone if ch.isdigit()),
+        "admin_url": settings.SITE_URL + reverse("admin:tours_enquiry_change", args=[enquiry.pk]),
+        "reply_subject": f"Your trip with {site.company_name}: {enquiry.subject}",
+        "rows": [
+            ("Trip", enquiry.subject),
+            ("Travel date", enquiry.travel_date.strftime("%d %B %Y") if enquiry.travel_date else "Flexible"),
+            ("Travellers", _travellers(enquiry)),
+            ("Email", enquiry.email),
+            ("Phone / WhatsApp", enquiry.phone),
+            ("Country", enquiry.country),
+            ("Budget", enquiry.budget),
+            ("Interests", enquiry.interests),
+            ("Received", timezone.localtime(enquiry.created_at).strftime("%d %b %Y, %H:%M")),
+        ],
+    }
+
+
 def _notify(enquiry):
+    """Email the team about a new enquiry, and send the customer a confirmation."""
     site = SiteSettings.get()
     to = settings.ENQUIRY_NOTIFY_EMAIL or site.email
     if not to:
         return
+    ctx = _email_context(enquiry, site)
     lines = [
         f"New website enquiry ({enquiry.get_source_display()})",
         "",
-        f"Request:   {enquiry.subject}",
-        f"Name:      {enquiry.full_name}",
-        f"Email:     {enquiry.email}",
-        f"Phone:     {enquiry.phone or '-'}",
-        f"Country:   {enquiry.country or '-'}",
-        f"Date:      {enquiry.travel_date or '-'}",
-        f"People:    {enquiry.adults} adults, {enquiry.children} children",
-        f"Budget:    {enquiry.budget or '-'}",
-        f"Interests: {enquiry.interests or '-'}",
+        *[f"{label}: {value or '-'}" for label, value in ctx["rows"]],
         "",
         enquiry.message or "",
         "",
-        f"Open in dashboard: {settings.SITE_URL}{reverse('admin:tours_enquiry_change', args=[enquiry.pk])}",
+        f"Open in dashboard: {ctx['admin_url']}",
     ]
+    subject = f"New enquiry: {enquiry.subject} — {enquiry.full_name}"
     mailer.send_async(
-        f"New enquiry: {enquiry.subject} — {enquiry.full_name}",
+        subject,
         "\n".join(lines),
         [to],
         reply_to=enquiry.email,  # pressing "Reply" answers the customer directly
+        html=render_to_string("tours/email/enquiry_notify.html", {**ctx, "subject": subject,
+                              "preheader": f"{enquiry.full_name} · {ctx['rows'][1][1]} · {ctx['rows'][2][1]}"}),
     )
     if settings.SEND_CUSTOMER_CONFIRMATION and mailer.backend_name() != "none":
-        first = enquiry.full_name.split(" ")[0]
+        subject = f"We received your enquiry – {site.company_name}"
         body = [
-            f"Dear {first},",
+            f"Dear {ctx['first_name']},",
             "",
             f"Thank you for contacting {site.company_name}. We have received your enquiry about "
             f"{enquiry.subject} and our team will reply within 24 hours with availability and a free quote.",
             "",
-            f"Travel date: {enquiry.travel_date or 'flexible'}",
-            f"Travellers: {enquiry.adults} adults, {enquiry.children} children",
+            f"Travel date: {ctx['rows'][1][1]}",
+            f"Travellers: {ctx['rows'][2][1]}",
             "",
             f"Need a faster answer? Chat with us on WhatsApp: {site.whatsapp_url}",
             f"Phone: {site.phone}",
@@ -77,7 +126,12 @@ def _notify(enquiry):
             settings.SITE_URL,
         ]
         mailer.send_async(
-            f"We received your enquiry – {site.company_name}", "\n".join(body), [enquiry.email], reply_to=to
+            subject,
+            "\n".join(body),
+            [enquiry.email],
+            reply_to=to,
+            html=render_to_string("tours/email/enquiry_confirm.html", {**ctx, "subject": subject,
+                                  "preheader": "We will reply within 24 hours with availability and a free quote."}),
         )
 
 

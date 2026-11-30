@@ -151,6 +151,11 @@ class SiteTests(TestCase):
         self.assertEqual(notify.reply_to, ["jane@example.com"])
         self.assertEqual(confirm.to, ["jane@example.com"])
         self.assertIn("We received your enquiry", confirm.subject)
+        html = notify.alternatives[0][0]
+        self.assertIn("Jane Doe", html)
+        self.assertIn(self.tour.title, html)
+        self.assertIn("/admin/tours/enquiry/", html)
+        self.assertIn("Asante sana, Jane!", confirm.alternatives[0][0])
 
     def test_brevo_api_is_used_when_key_is_set(self):
         from unittest import mock
@@ -181,7 +186,7 @@ class SiteTests(TestCase):
         from unittest import mock
 
         with self.settings(EMAIL_HOST="mail.example.com"), mock.patch(
-            "django.core.mail.EmailMessage.send", side_effect=OSError("Network unreachable")
+            "django.core.mail.EmailMultiAlternatives.send", side_effect=OSError("Network unreachable")
         ):
             res = self._book()
         self.assertRedirects(res, reverse("thank_you"))
