@@ -381,9 +381,9 @@ def departures(request):
             "deposit_percent": 30,
             "ld_events": seo.departures(data["departures"][:40], site),
             "hero_text": (
-                f"Scheduled safari and mountain departures "
-                f"{'from ' + data['period_start'].strftime('%B %Y') + ' ' if data['period_start'] else ''}"
-                f"until December {site.departures_year}. Travel with others, pay less, keep private-tour quality."
+                f"Scheduled departures from Moshi and Arusha"
+                f"{', ' + data['period_start'].strftime('%B %Y') if data['period_start'] else ''}"
+                f" to December {site.departures_year}."
             ),
         }
     )

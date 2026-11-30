@@ -9,3 +9,5 @@ python manage.py ensure_admin
 python manage.py seed_site --if-empty
 # Swaps in the client's newer photos where the original seed photo is still used.
 python manage.py update_photos
+# New packages and SEO titles requested after launch (keeps dashboard edits).
+python manage.py apply_updates

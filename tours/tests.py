@@ -88,6 +88,24 @@ class SiteTests(TestCase):
                      "Travel Local. Explore More. Experience Tanzania."):
             self.assertContains(res, text)
 
+    def test_post_launch_updates(self):
+        call_command("apply_updates", stdout=io.StringIO())
+        tour = Tour.objects.get(slug="12-days-tanzania-safari-community-volunteering")
+        self.assertEqual(tour.days.count(), 12)
+        self.assertEqual([p.price for p in tour.prices.all()], [950, 800])
+        res = self.client.get(tour.get_absolute_url())
+        self.assertContains(res, "Our Promise to the School")
+        self.assertContains(res, "<strong>10% of every agreed tour price")
+        camping = Tour.objects.get(slug="3-days-tanzania-camping-safari")
+        self.assertEqual(camping.title, "3 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro")
+        self.assertContains(self.client.get(camping.get_absolute_url()), "<title>3 Days Tanzania Budget Camping Safari from Moshi &amp; Arusha")
+        # a title edited later in the dashboard is kept
+        camping.title = "My own title"
+        camping.save()
+        call_command("apply_updates", stdout=io.StringIO())
+        camping.refresh_from_db()
+        self.assertEqual(camping.title, "My own title")
+
     def test_404(self):
         self.assertEqual(self.client.get("/no-such-page/").status_code, 404)
         self.assertEqual(self.client.get("/kilimanjaro-climbing/no-such-tour/").status_code, 404)
@@ -239,7 +257,8 @@ class SiteTests(TestCase):
         self.assertNotContains(res, f'id="dep-{past.pk}"')
         self.assertContains(res, "Kilimanjaro &amp; mountain climbs")
         self.assertContains(res, "Group joining safaris")
-        self.assertContains(res, f"until December {SiteSettings.get().departures_year}")
+        self.assertContains(res, f"to December {SiteSettings.get().departures_year}")
+        self.assertContains(res, "Tanzania Group Joining Safaris")
         res = self.client.get("/group-departures/?type=safari")
         self.assertNotContains(res, "Kilimanjaro &amp; mountain climbs")
         month = soon.start_date.strftime("%Y-%m")

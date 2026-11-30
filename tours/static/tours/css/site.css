@@ -798,7 +798,8 @@ a.contact-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg)
 .btn--dark { background: var(--night); color: #fff; }
 .btn--dark:hover { background: var(--accent); color: #fff; }
 .dep-intro { display: grid; gap: 1.6rem; align-items: end; margin-bottom: 2.4rem; }
-.dep-intro .lead { margin: 0; }
+.dep-intro .lead { margin: 0 0 1em; }
+.dep-intro p:last-child { margin-bottom: 0; }
 .dep-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
 .dep-facts li { background: var(--night); color: #cfcabb; border-radius: 16px; padding: 1rem .8rem; text-align: center; }
 .dep-facts strong { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(1.3rem, 3vw, 1.9rem); color: var(--gold); line-height: 1.1; }
@@ -853,3 +854,11 @@ a.dep-item__name:hover { color: var(--accent-dark); text-decoration: underline; 
 .book-box__change { font-size: .84rem; font-weight: 600; }
 .book-box__hint { font-size: .9rem; margin: -.3rem 0 1rem; color: var(--muted); }
 .dep-mini--light li.is-selected a { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--ivory); }
+
+/* Tour page: extra information sections */
+.tour-details h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-top: 1.6em; }
+.tour-details h2:first-child { margin-top: 0; }
+.tour-details h3 { margin-top: 1.3em; }
+.tour-details hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+.tour-details strong { color: var(--ink); }
+.ticks li span strong { color: var(--ink); }

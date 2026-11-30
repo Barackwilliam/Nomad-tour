@@ -40,6 +40,7 @@
     <a href="#overview">Overview</a>
     {% if tour.days.all %}<a href="#itinerary">Itinerary</a>{% endif %}
     <a href="#included">Included</a>
+    {% if tour.details %}<a href="#details">More info</a>{% endif %}
     {% if tour.prices.all %}<a href="#prices">Prices</a>{% endif %}
     {% if departures %}<a href="#dates">Dates</a>{% endif %}
     <a href="#book" class="subnav__book">Book now</a>
@@ -59,12 +60,12 @@
       </dl>
 
       <h2>Tour overview</h2>
-      {% for p in tour.overview_paragraphs %}<p>{{ p }}</p>{% endfor %}
+      {% for p in tour.overview_paragraphs %}<p>{{ p|inline }}</p>{% endfor %}
       {% if tour.destinations %}<p class="destinations"><svg class="i"><use href="#i-pin"/></svg><strong>Destinations:</strong> {{ tour.destinations }}</p>{% endif %}
 
       {% if tour.highlight_list %}
       <h3>Highlights</h3>
-      <ul class="ticks">{% for h in tour.highlight_list %}<li><svg class="i"><use href="#i-check"/></svg>{{ h }}</li>{% endfor %}</ul>
+      <ul class="ticks">{% for h in tour.highlight_list %}<li><svg class="i"><use href="#i-check"/></svg><span>{{ h|inline }}</span></li>{% endfor %}</ul>
       {% endif %}
 
       {% with gallery=tour.gallery.all %}{% if gallery %}
@@ -94,7 +95,7 @@
               <svg class="i"><use href="#i-chevron"/></svg>
             </summary>
             <div class="day__body">
-              {% for p in d.paragraphs %}<p>{{ p }}</p>{% endfor %}
+              {% for p in d.paragraphs %}<p>{{ p|inline }}</p>{% endfor %}
               {% if d.facts %}<dl class="day__facts">{% for k, v in d.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>{% endif %}
               {% if d.image %}<img class="day__img" src="{{ d.image.url }}" alt="{{ d.title }}" loading="lazy">{% endif %}
             </div>
@@ -118,6 +119,12 @@
         </div>
       </div>
     </section>
+
+    {% if tour.details %}
+    <section id="details" class="block prose tour-details">
+      {{ tour.details|rich }}
+    </section>
+    {% endif %}
 
     {% with prices=tour.prices.all %}{% if prices %}
     <section id="prices" class="block">

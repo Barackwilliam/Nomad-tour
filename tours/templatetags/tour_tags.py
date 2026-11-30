@@ -79,6 +79,19 @@ def wa(context, text=""):
     return f"https://wa.me/{number}" + (f"?text={quote(text)}" if text else "")
 
 
+_BOLD = __import__("re").compile(r"\*\*(.+?)\*\*")
+
+
+def _inline(text):
+    """Escape text, then turn **bold** into <strong>."""
+    return _BOLD.sub(r"<strong>\1</strong>", str(escape(text)))
+
+
+@register.filter
+def inline(text):
+    return mark_safe(_inline(text))
+
+
 @register.filter
 def rich(text):
     """Render simple admin text: '## Heading', '- bullet', blank-line paragraphs."""
@@ -86,7 +99,7 @@ def rich(text):
 
     def flush():
         if bullets:
-            html.append("<ul>" + "".join(f"<li>{escape(b)}</li>" for b in bullets) + "</ul>")
+            html.append("<ul>" + "".join(f"<li>{_inline(b)}</li>" for b in bullets) + "</ul>")
             bullets.clear()
 
     for block in (text or "").replace("\r\n", "\n").split("\n\n"):
@@ -94,7 +107,10 @@ def rich(text):
             s = line.strip()
             if not s:
                 continue
-            if s.startswith("### "):
+            if s in ("---", "***"):
+                flush()
+                html.append("<hr>")
+            elif s.startswith("### "):
                 flush()
                 html.append(f"<h3>{escape(s[4:])}</h3>")
             elif s.startswith("## "):
@@ -104,7 +120,7 @@ def rich(text):
                 bullets.append(s[2:])
             else:
                 flush()
-                html.append(f"<p>{escape(s)}</p>")
+                html.append(f"<p>{_inline(s)}</p>")
         flush()
     return mark_safe("\n".join(html))
 

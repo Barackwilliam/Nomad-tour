@@ -1,12 +1,12 @@
 {% extends "tours/base.html" %}
 {% load tour_tags %}
 
-{% block title %}Group Joining Safaris & Kilimanjaro Climbs until {{ year }} | {{ site.company_name }}{% endblock %}
-{% block description %}Scheduled group departures for Kilimanjaro climbs and Tanzania safaris until December {{ year }}. Share the cost with other travellers and book your place with a 30% deposit.{% endblock %}
+{% block title %}Tanzania Group Joining Safaris & Kilimanjaro Group Climbs | {{ site.company_name }}{% endblock %}
+{% block description %}Join affordable Tanzania group joining safaris and Mount Kilimanjaro group climbs in {{ year }}. Scheduled departures from Moshi and Arusha, reserve your place with a 30% deposit.{% endblock %}
 {% block jsonld %}{{ ld_events|json_ld }}{% endblock %}
 
 {% block content %}
-{% include "tours/partials/page_hero.html" with accent_word="Kilimanjaro Climbs" hero_title="Group Joining Safaris & Kilimanjaro Climbs" hero_text=hero_text c2="Group departures" %}
+{% include "tours/partials/page_hero.html" with accent_word="Kilimanjaro Group Climbs" hero_title="Tanzania Group Joining Safaris & Kilimanjaro Group Climbs" hero_text=hero_text c2="Group departures" %}
 
 <section class="section section--tight">
   <div class="container">
@@ -14,7 +14,9 @@
       <div>
         <p class="eyebrow">Scheduled group travel</p>
         <h2>Shared departures with <em>private-tour</em> flexibility</h2>
-        <p class="lead">These departures are for travellers who want to share a Kilimanjaro climb or a safari with others and pay less. Every scheduled route can also be turned into a private trip on the dates you prefer.</p>
+        <p class="lead">Join {{ site.company_name }} for affordable Tanzania group joining safaris and Mount Kilimanjaro group climbs in {{ year }}. Travel with other international adventurers on scheduled departures from Moshi and Arusha, exploring the Serengeti, Ngorongoro Crater, Tarangire and Lake Manyara.</p>
+        <p>Whether you are looking for a budget camping safari, a comfortable lodge safari or a Kilimanjaro climbing adventure via Machame, Lemosho or Marangu Route, our scheduled group departures make exploring Tanzania more affordable.</p>
+        <p>Browse our available departure dates {% if period_start %}from {{ period_start|date:"F Y" }} {% endif %}to {{ period_end|date:"F Y" }} and reserve your place with a {{ deposit_percent }}% deposit.</p>
       </div>
       <ul class="dep-facts">
         <li><strong>{{ total }}</strong><span>departures</span></li>

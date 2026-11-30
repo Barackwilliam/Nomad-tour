@@ -196,7 +196,7 @@ class TourAdmin(ModelAdmin):
                 "destinations", ("start_point", "end_point"),
             ),
         }),
-        ("Description", {"classes": ["tab"], "fields": ("overview", "highlights", ("included", "excluded"))}),
+        ("Description", {"classes": ["tab"], "fields": ("overview", "highlights", ("included", "excluded"), "details")}),
         ("Price", {"classes": ["tab"], "fields": (("price_from", "price_old"), "price_note")}),
         ("Publishing & SEO", {
             "classes": ["tab"],

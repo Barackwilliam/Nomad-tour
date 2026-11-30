@@ -35,7 +35,7 @@ class SEOFields(models.Model):
         "SEO title", max_length=70, blank=True, help_text="Shown in Google results. Leave blank to use the name."
     )
     meta_description = models.CharField(
-        "SEO description", max_length=170, blank=True, help_text="1-2 sentences shown under the title in Google."
+        "SEO description", max_length=300, blank=True, help_text="1-2 sentences shown under the title in Google (about 150-160 characters is ideal)."
     )
 
     class Meta:
@@ -304,6 +304,12 @@ class Tour(OptimisedImagesMixin, SEOFields):
     highlights = models.TextField(blank=True, help_text="One highlight per line.")
     included = models.TextField("What's included", blank=True, help_text="One item per line.")
     excluded = models.TextField("Not included", blank=True, help_text="One item per line.")
+    details = models.TextField(
+        "More information",
+        blank=True,
+        help_text="Extra sections shown after the itinerary (accommodation, group or private travel, ...). "
+        "Start a line with '## ' for a heading, '- ' for a bullet, and wrap words in **double stars** for bold.",
+    )
 
     price_from = models.DecimalField(
         "Price from (USD)",
