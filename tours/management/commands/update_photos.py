@@ -19,7 +19,7 @@ SETTINGS = {  # field: (old seed photo, new photo)
     "hero_image_3": ("beach-holiday", "rhino-mother-calf"),
     "cta_image": ("ngorongoro-day2", "misty-giraffes-zebras"),
 }
-CATEGORIES = {"tanzania-safaris": ("12-safari-tanzania", "elephant-land-cruiser-ngorongoro")}
+CATEGORIES = {"tanzania-safaris": (("12-safari-tanzania", "elephant-land-cruiser-ngorongoro"), "lioness-yawning")}
 TOURS = {
     "2-days-tanzania-camping-safari": ("2days-tanzania-camping-safari", "giraffes-zebras-eland"),
     "4-days-wild-and-culture-mid-range-safari": ("4days-midrange-safari", "elephant-crossing-safari-vehicle"),
@@ -28,12 +28,15 @@ TOURS = {
     "4-days-group-joining-wildebeest-migration-safari": ("12-safari-tanzania", "giraffe-golden-grass"),
     "3-days-serengeti-and-ngorongoro-lodge-safari": ("3days-midrange-safari", "zebra-foal-ngorongoro"),
     "ngorongoro-crater-day-trip": ("ngorongoro-day2", "lion-safari-vehicle-ngorongoro"),
+    "7-days-tanzania-camping-safari": ("7days-tanzania-camping-safari", "leopard-resting-in-tree"),
 }
 
 
-def is_original(field_file, old_stem):
+def is_original(field_file, old_stems):
+    """True while the photo is one we put there ourselves (not one the client uploaded)."""
     name = Path(field_file.name or "").name
-    return not name or name.startswith(old_stem + "-") or name == old_stem + ".webp"
+    stems = (old_stems,) if isinstance(old_stems, str) else old_stems
+    return not name or any(name.startswith(s + "-") or name == s + ".webp" for s in stems)
 
 
 class Command(BaseCommand):
