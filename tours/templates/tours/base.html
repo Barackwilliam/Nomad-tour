@@ -198,6 +198,23 @@
 <script type="speculationrules">
 {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/admin/*"}},{"not":{"href_matches":"/thank-you/*"}},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}
 </script>
+{% if site.tawk_path %}
+<script>
+  /* Tawk.to live chat: loaded a few seconds after the page so it never slows it down.
+     Shown bottom-left so it does not cover the WhatsApp button. */
+  window.Tawk_API = window.Tawk_API || {};
+  Tawk_API.customStyle = { visibility: { desktop: { position: "bl", xOffset: 20, yOffset: 20 }, mobile: { position: "bl", xOffset: 10, yOffset: 10 } } };
+  window.Tawk_LoadStart = new Date();
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      var s = document.createElement("script");
+      s.async = true; s.charset = "UTF-8"; s.setAttribute("crossorigin", "*");
+      s.src = "https://embed.tawk.to/{{ site.tawk_path }}";
+      document.body.appendChild(s);
+    }, 3500);
+  });
+</script>
+{% endif %}
 {% block scripts %}{% endblock %}
 </body>
 </html>

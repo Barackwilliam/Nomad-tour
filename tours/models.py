@@ -140,6 +140,13 @@ class SiteSettings(OptimisedImagesMixin, models.Model):
     )
     google_analytics_id = models.CharField("Google Analytics ID", max_length=30, blank=True, help_text="e.g. G-XXXXXXX")
     google_site_verification = models.CharField(max_length=100, blank=True)
+    tawk_to = models.CharField(
+        "Tawk.to live chat",
+        max_length=500,
+        blank=True,
+        help_text="Tawk.to > Administration > Chat Widget: paste the 'Direct Chat Link' or the whole widget code "
+        "(or just 'PROPERTY_ID/WIDGET_ID'). Leave empty to hide the chat.",
+    )
 
     class Meta:
         verbose_name = "Site settings"
@@ -187,6 +194,15 @@ class SiteSettings(OptimisedImagesMixin, models.Model):
     @property
     def intro_paragraphs(self):
         return paragraphs(self.intro_text)
+
+    @property
+    def tawk_path(self):
+        """'propertyId/widgetId' taken from whatever Tawk.to text was pasted."""
+        m = re.search(r"tawk\.to/(?:chat/)?([0-9a-f]{16,32})/([\w-]+)", self.tawk_to or "")
+        if m:
+            return f"{m.group(1)}/{m.group(2)}"
+        m = re.fullmatch(r"\s*([0-9a-f]{16,32})/([\w-]+)\s*", self.tawk_to or "")
+        return f"{m.group(1)}/{m.group(2)}" if m else ""
 
     @property
     def departures_end(self):

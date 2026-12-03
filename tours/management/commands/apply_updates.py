@@ -19,18 +19,28 @@ SEED = Path(__file__).resolve().parents[2] / "seed"
 SEO = {
     "4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire": {
         "meta_title": ("", "4 Days Tanzania Budget Camping Safari from Moshi & Arusha"),
+        "title": (
+            "4 Days Budget Camping Safari – Serengeti, Ngorongoro & Tarangire",
+            "4 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro",
+        ),
+        "meta_description": (
+            "",
+            "Book a 4 Days Tanzania Budget Camping Safari from Moshi or Arusha. Explore Tarangire, Serengeti and "
+            "Ngorongoro Crater with experienced local guides. Enjoy an affordable African safari with Nomad Explorer Tours.",
+        ),
     },
     "3-days-serengeti-and-ngorongoro-lodge-safari": {
         "meta_title": ("", "3 Days Tanzania Lodge Safari from Moshi & Arusha"),
         "title": ("3 Days Serengeti & Ngorongoro Lodge Safari", "3 Days Serengeti & Ngorongoro Lodge Safari in Tanzania"),
     },
+    # The Tarangire/Serengeti/Ngorongoro heading belongs to the 4-day safari: undo it on the 3-day one.
     "3-days-tanzania-camping-safari": {
         "meta_title": ("", "3 Days Tanzania Budget Camping Safari from Moshi & Arusha"),
-        "title": ("3 Days Tanzania Camping Safari", "3 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro"),
+        "title": ("3 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro", "3 Days Tanzania Camping Safari"),
         "meta_description": (
-            "",
             "Book a 3 Days Tanzania Budget Camping Safari from Moshi or Arusha. Explore Tarangire, Serengeti and "
             "Ngorongoro Crater with experienced local guides. Enjoy an affordable African safari with Nomad Explorer Tours.",
+            "",
         ),
     },
 }

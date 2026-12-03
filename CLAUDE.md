@@ -44,7 +44,7 @@ Website ya kampuni ya utalii **Nomad Explorer Tours** (Moshi & Arusha, Tanzania)
 - Database: PostgreSQL (Supabase, Session pooler); SQLite locally bila `DATABASE_URL`
 - Picha: Supabase Storage (bucket `nomad`, Public) kupitia django-storages S3; zinageuzwa WebP + nakala 480/800/1200px
 - Hosting / Deploy: Render (web service, branch `main`, `bash build.sh`, gunicorn); domain kwenye DNS ya cPanel (A record → Render)
-- Huduma za nje: email ya cPanel (SMTP) au Brevo API; WhatsApp links (wa.me); Pesapal payment link
+- Huduma za nje: email ya cPanel (SMTP) au Brevo API; WhatsApp links (wa.me); Pesapal payment link; Tawk.to live chat (ID kwenye Site settings)
 
 ## 📁 Muundo wa project
 ```
@@ -92,6 +92,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - Muundo wa desktop ni ule wa mwanzo (hero ya picha nzima, menu ya juu); kwenye simu menu ni sidebar ya kushoto, rangi `#15170f`. Mteja alikataa menu inayoelea na muundo wa "new identity".
 - Group departures zinaonyeshwa kuanzia leo hadi 31 Des ya `departures_year` (2027); kila tarehe inafungua itinerary ya package yake.
 - Email: SMTP ya cPanel kama `EMAIL_HOST` ipo, Brevo kama `BREVO_API_KEY` ipo; zinatumwa kwa background na kushindwa kwake hakupotezi enquiry.
+- Tawk.to inapakiwa sekunde 3.5 baada ya ukurasa kumaliza na iko chini kushoto, ili isipunguze kasi wala kufunika kitufe cha WhatsApp.
 - Hakuna reviews/rating za kubuni: Testimonials ni tupu hadi mteja aweke za kweli.
 - Anwani za site ya zamani (`*.php`) zina 301 redirect kwenda kurasa mpya, kwa ajili ya SEO.
 
@@ -110,19 +111,20 @@ Imekamilika:
 - Picha za mteja kwenye hero na safari packages; package ya siku 12 (Safari & Community Volunteering).
 - Email za enquiry zenye HTML templates (kwa mteja na uthibitisho kwa mgeni) kupitia cPanel SMTP.
 - Iko hewani kwenye Render, domain imeunganishwa kupitia cPanel DNS.
+- Tawk.to live chat: inaonekana pale mteja anapoweka code yake kwenye Site settings → SEO & analytics.
 
 Inaendelea:
 - Kusubiri majibu ya mteja kwa maswali yaliyo chini.
 
 ## 🐛 Bugs zinazojulikana
-- 3 Days Tanzania Camping Safari: H1 inataja Serengeti lakini itinerary ni Tarangire, Ngorongoro na Lake Manyara.
 - Picha mbili kutoka WhatsApp (simba jike, chui) ni 1000px, zinaonekana laini kidogo kwenye skrini kubwa.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. Mteja athibitishe: bei ya Solo na included/excluded (park fees?) ya package ya siku 12, na kama siku 9–11 ni camping.
-2. Mteja athibitishe tarehe 53 za group departures nilizopanga (3 tu ndizo zilitoka site ya zamani) na bei za "Price on request".
-3. Kuweka reviews halisi za TripAdvisor na rating; picha za Kilimanjaro, Zanzibar na timu kama zipo.
-4. Google Search Console + Analytics (`google_site_verification`, `google_analytics_id` kwenye Site settings).
-5. Kushauri Render Starter plan ili site isilale.
+1. Mteja aweke code ya Tawk.to (Site settings → SEO & analytics → Tawk.to live chat).
+2. Mteja athibitishe: bei ya Solo na included/excluded (park fees?) ya package ya siku 12, na kama siku 9–11 ni camping.
+3. Mteja athibitishe tarehe 53 za group departures nilizopanga (3 tu ndizo zilitoka site ya zamani) na bei za "Price on request".
+4. Kuweka reviews halisi za TripAdvisor na rating; picha za Kilimanjaro, Zanzibar na timu kama zipo.
+5. Google Search Console + Analytics (`google_site_verification`, `google_analytics_id` kwenye Site settings).
+6. Kushauri Render Starter plan ili site isilale.
 
-Ilisasishwa mwisho: 2026-12-01
+Ilisasishwa mwisho: 2026-12-03

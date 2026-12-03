@@ -91,7 +91,7 @@ class SiteSettingsAdmin(ModelAdmin):
         ("Group departures", {"classes": ["tab"], "fields": ("departures_year",)}),
         ("SEO & analytics", {
             "classes": ["tab"],
-            "fields": ("meta_title", "meta_description", "google_analytics_id", "google_site_verification"),
+            "fields": ("meta_title", "meta_description", "google_analytics_id", "google_site_verification", "tawk_to"),
         }),
     )
 

@@ -96,15 +96,26 @@ class SiteTests(TestCase):
         res = self.client.get(tour.get_absolute_url())
         self.assertContains(res, "Our Promise to the School")
         self.assertContains(res, "<strong>10% of every agreed tour price")
-        camping = Tour.objects.get(slug="3-days-tanzania-camping-safari")
-        self.assertEqual(camping.title, "3 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro")
-        self.assertContains(self.client.get(camping.get_absolute_url()), "<title>3 Days Tanzania Budget Camping Safari from Moshi &amp; Arusha")
+        self.assertEqual(Tour.objects.get(slug="3-days-tanzania-camping-safari").title, "3 Days Tanzania Camping Safari")
+        camping = Tour.objects.get(slug="4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire")
+        self.assertEqual(camping.title, "4 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro")
+        self.assertContains(self.client.get(camping.get_absolute_url()), "<title>4 Days Tanzania Budget Camping Safari from Moshi &amp; Arusha")
         # a title edited later in the dashboard is kept
         camping.title = "My own title"
         camping.save()
         call_command("apply_updates", stdout=io.StringIO())
         camping.refresh_from_db()
         self.assertEqual(camping.title, "My own title")
+
+    def test_tawk_to_chat(self):
+        self.assertNotContains(self.client.get("/"), "embed.tawk.to")
+        site = SiteSettings.get()
+        site.tawk_to = '<script>var s1=document.createElement("script");s1.src="https://embed.tawk.to/64a1b2c3d4e5f60718293a4b/1h5abcdef";</script>'
+        site.save()
+        self.assertEqual(site.tawk_path, "64a1b2c3d4e5f60718293a4b/1h5abcdef")
+        self.assertContains(self.client.get("/"), "https://embed.tawk.to/64a1b2c3d4e5f60718293a4b/1h5abcdef")
+        site.tawk_to = "https://tawk.to/chat/64a1b2c3d4e5f60718293a4b/default"
+        self.assertEqual(site.tawk_path, "64a1b2c3d4e5f60718293a4b/default")
 
     def test_404(self):
         self.assertEqual(self.client.get("/no-such-page/").status_code, 404)
