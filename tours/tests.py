@@ -344,7 +344,7 @@ class SiteTests(TestCase):
         self.assertEqual(d.display_status[0], "few")
         d.booked_spaces = 12
         self.assertTrue(d.is_full)
-        self.assertEqual(d.deposit, 510)
+        self.assertEqual(d.deposit, 170)
         self.assertEqual(d.end_date, d.start_date + datetime.timedelta(days=self.tour.duration_days - 1))
 
     def test_unpublished_tour_hidden(self):

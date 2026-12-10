@@ -91,7 +91,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - Mabadiliko ya data baada ya launch yanafanywa na commands (`update_photos`, `apply_updates`) zinazoendeshwa kila deploy na zinabadilisha tu kilicho bado cha asili, ili zisifute kazi ya mteja kwenye dashboard.
 - Picha zote ni WebP + srcset; picha za dropdown/slides zinapakiwa baadaye, kwa sababu ya kasi.
 - Muundo wa desktop ni ule wa mwanzo (hero ya picha nzima, menu ya juu); kwenye simu menu ni sidebar ya kushoto, rangi `#15170f`. Mteja alikataa menu inayoelea na muundo wa "new identity".
-- Group departures zinaonyeshwa kuanzia leo hadi 31 Des ya `departures_year` (2027); kila tarehe inafungua itinerary ya package yake.
+- Group departures zinaonyeshwa kuanzia leo hadi 31 Des ya `departures_year` (2027); kila tarehe inafungua itinerary ya package yake; deposit ya group departures ni 10% (mteja anaweza kubadilisha kwa kila tarehe).
 - Email: SMTP ya cPanel kama `EMAIL_HOST` ipo, Brevo kama `BREVO_API_KEY` ipo; zinatumwa kwa background na kushindwa kwake hakupotezi enquiry.
 - Tawk.to inapakiwa sekunde 3.5 baada ya ukurasa kumaliza na iko chini kushoto, ili isipunguze kasi wala kufunika kitufe cha WhatsApp.
 - Bots kwenye fomu za booking: tabaka kadhaa bila captcha (honeypot, token iliyosainiwa + sekunde 3, alama ya JS kwamba mtu ameandika, maudhui yenye links/majina ya kubuni, max 3 kwa IP kila dakika 10 / 8 kwa siku, marudio). Bot inaonyeshwa "thank you" lakini haihifadhiwi wala email haitumwi; ikiendelea, hatua inayofuata ni Cloudflare Turnstile.

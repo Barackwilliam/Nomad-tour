@@ -444,7 +444,7 @@ def departures(request):
             "month": month,
             "form": form,
             "open_departure": departure,
-            "deposit_percent": 30,
+            "deposit_percent": 10,
             "ld_events": seo.departures(data["departures"][:40], site),
             "hero_text": (
                 f"Scheduled departures from Moshi and Arusha"

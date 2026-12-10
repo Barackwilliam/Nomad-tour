@@ -523,7 +523,7 @@ class GroupDeparture(models.Model):
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True, help_text="Filled automatically from the tour length if empty.")
     price = models.DecimalField("Price per person (USD)", max_digits=9, decimal_places=0)
-    deposit_percent = models.PositiveIntegerField(default=30)
+    deposit_percent = models.PositiveIntegerField(default=10)
     total_spaces = models.PositiveIntegerField(default=12)
     booked_spaces = models.PositiveIntegerField(default=0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="open")
