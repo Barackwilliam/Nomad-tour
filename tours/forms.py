@@ -67,9 +67,6 @@ class EnquiryForm(forms.ModelForm):
             raise forms.ValidationError("Please choose a date in the future.")
         return d
 
-    def is_spam(self):
-        return bool(self.data.get("website"))
-
     def save(self, commit=True):
         obj = super().save(commit=False)
         obj.interests = ", ".join(self.cleaned_data.get("interests_list") or [])

@@ -13,7 +13,7 @@ from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET
 
-from . import mailer, seo
+from . import mailer, seo, spam
 from .cache import cached
 from .seasons import SEASONS
 from .forms import EnquiryForm
@@ -144,9 +144,19 @@ def handle_enquiry(request, source, tour=None, departure=None):
         return EnquiryForm(initial=initial), None
 
     form = EnquiryForm(request.POST)
-    if form.is_spam():
+    try:
+        reason = spam.check(request)
+    except spam.Expired:
+        messages.error(request, "This page was open for a long time. Please press send again.")
+        return form, None
+    if reason:
+        spam.log_blocked(request, reason)
         return form, redirect("thank_you")
     if form.is_valid():
+        reason = spam.check_volume(request)
+        if reason:
+            spam.log_blocked(request, reason)
+            return form, redirect("thank_you")
         enquiry = form.save(commit=False)
         enquiry.source = source
         enquiry.tour = tour or (departure.tour if departure else None)

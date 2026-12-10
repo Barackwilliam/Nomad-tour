@@ -145,3 +145,11 @@ def json_ld(data):
 @register.filter
 def get_item(d, key):
     return d.get(key) if hasattr(d, "get") else None
+
+
+@register.simple_tag
+def form_token():
+    """Hidden bot-check fields for the enquiry form (signed time + 'a person typed here' flag)."""
+    from ..spam import make_token
+
+    return format_html('<input type="hidden" name="ft" value="{}"><input type="hidden" name="hm" value="" data-hm>', make_token())

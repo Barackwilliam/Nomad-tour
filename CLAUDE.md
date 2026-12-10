@@ -52,6 +52,7 @@ config/                      # settings.py (env vars zote), urls.py
 tours/models.py              # Tour, TourDay, TourPrice, TourImage, Category, GroupDeparture, Enquiry, Page, FAQ, Testimonial, SiteSettings
 tours/views.py               # kurasa zote, fomu za enquiry, email (_notify)
 tours/admin.py, dashboard.py # dashboard ya mteja (Unfold)
+tours/spam.py                # ulinzi wa fomu dhidi ya bots (honeypot, token ya muda, rate limit)
 tours/mailer.py              # kutuma email: Brevo API au SMTP, kwa background thread
 tours/images.py              # WebP + nakala ndogo za picha (srcset)
 tours/cache.py, signals.py   # cache ya data; inajisafisha kila save kwenye dashboard
@@ -93,6 +94,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - Group departures zinaonyeshwa kuanzia leo hadi 31 Des ya `departures_year` (2027); kila tarehe inafungua itinerary ya package yake.
 - Email: SMTP ya cPanel kama `EMAIL_HOST` ipo, Brevo kama `BREVO_API_KEY` ipo; zinatumwa kwa background na kushindwa kwake hakupotezi enquiry.
 - Tawk.to inapakiwa sekunde 3.5 baada ya ukurasa kumaliza na iko chini kushoto, ili isipunguze kasi wala kufunika kitufe cha WhatsApp.
+- Bots kwenye fomu za booking: tabaka kadhaa bila captcha (honeypot, token iliyosainiwa + sekunde 3, alama ya JS kwamba mtu ameandika, maudhui yenye links/majina ya kubuni, max 3 kwa IP kila dakika 10 / 8 kwa siku, marudio). Bot inaonyeshwa "thank you" lakini haihifadhiwi wala email haitumwi; ikiendelea, hatua inayofuata ni Cloudflare Turnstile.
 - Hakuna reviews/rating za kubuni: Testimonials ni tupu hadi mteja aweke za kweli.
 - Anwani za site ya zamani (`*.php`) zina 301 redirect kwenda kurasa mpya, kwa ajili ya SEO.
 
@@ -109,6 +111,7 @@ Imekamilika:
 - Dashboard ya mteja: tours (itinerary, bei, gallery, "More information"), departures, enquiries, site settings, pages, FAQs.
 - SEO: meta, Open Graph, JSON-LD, sitemap, robots, redirects za `.php`.
 - Picha za mteja kwenye hero na safari packages; package ya siku 12 (Safari & Community Volunteering).
+- Fomu za booking zinalindwa dhidi ya bots (`tours/spam.py`); zilizozuiwa zinaandikwa kwenye logs za Render ("Blocked bot enquiry").
 - Email za enquiry zenye HTML templates (kwa mteja na uthibitisho kwa mgeni) kupitia cPanel SMTP.
 - Iko hewani kwenye Render, domain imeunganishwa kupitia cPanel DNS.
 - Tawk.to live chat: inaonekana pale mteja anapoweka code yake kwenye Site settings → SEO & analytics.
@@ -127,4 +130,4 @@ Inaendelea:
 5. Google Search Console + Analytics (`google_site_verification`, `google_analytics_id` kwenye Site settings).
 6. Kushauri Render Starter plan ili site isilale.
 
-Ilisasishwa mwisho: 2026-12-03
+Ilisasishwa mwisho: 2026-12-10

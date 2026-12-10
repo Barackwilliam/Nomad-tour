@@ -18,6 +18,14 @@ from .models import Category, Enquiry, GroupDeparture, SiteSettings, Tour
 MEDIA = tempfile.mkdtemp()
 
 
+def human(seconds_ago=60):
+    """The hidden fields a real visitor's browser sends with the enquiry form."""
+    import time
+    from django.core import signing
+
+    return {"ft": signing.dumps(int(time.time()) - seconds_ago, salt="tours.enquiry-form"), "hm": "1"}
+
+
 @override_settings(
     MEDIA_ROOT=MEDIA,
     CACHES={"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}},
@@ -25,6 +33,7 @@ MEDIA = tempfile.mkdtemp()
     BREVO_API_KEY="",
     EMAIL_HOST="",
 )
+
 class SiteTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -135,7 +144,7 @@ class SiteTests(TestCase):
         res = self.client.post(
             self.tour.get_absolute_url(),
             {
-                "form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "phone": "+44 7700 900000",
+                **human(), "form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "phone": "+44 7700 900000",
                 "travel_date": (datetime.date.today() + datetime.timedelta(days=90)).isoformat(),
                 "adults": 2, "children": 0, "message": "Hello",
             },
@@ -151,7 +160,7 @@ class SiteTests(TestCase):
     def _book(self):
         return self.client.post(
             self.tour.get_absolute_url(),
-            {"form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "adults": 2},
+            {**human(), "form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "adults": 2},
         )
 
     def test_notification_reply_goes_to_customer_and_customer_gets_confirmation(self):
@@ -204,7 +213,7 @@ class SiteTests(TestCase):
         self.assertEqual(Enquiry.objects.count(), 1)
 
     def test_invalid_booking_shows_errors(self):
-        res = self.client.post(self.tour.get_absolute_url(), {"form": "enquiry", "full_name": "", "email": "bad"})
+        res = self.client.post(self.tour.get_absolute_url(), {**human(), "form": "enquiry", "full_name": "", "email": "bad"})
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, "field__error")
         self.assertEqual(Enquiry.objects.count(), 0)
@@ -212,22 +221,57 @@ class SiteTests(TestCase):
     def test_past_travel_date_rejected(self):
         res = self.client.post(
             "/contact/",
-            {"form": "enquiry", "full_name": "A", "email": "a@example.com", "travel_date": "2001-01-01"},
+            {**human(), "form": "enquiry", "full_name": "A", "email": "a@example.com", "travel_date": "2001-01-01"},
         )
         self.assertContains(res, "future")
         self.assertEqual(Enquiry.objects.count(), 0)
 
     def test_spam_honeypot_is_ignored(self):
         res = self.client.post(
-            "/contact/", {"form": "enquiry", "full_name": "Bot", "email": "bot@example.com", "website": "http://spam"}
+            "/contact/", {**human(), "form": "enquiry", "full_name": "Bot", "email": "bot@example.com", "website": "http://spam"}
         )
         self.assertRedirects(res, reverse("thank_you"))
         self.assertEqual(Enquiry.objects.count(), 0)
 
+    def test_bots_are_blocked(self):
+        base = {"form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "adults": 2}
+        cases = [
+            base,  # no form token at all (script posting directly)
+            {**base, "ft": "forged", "hm": "1"},
+            {**base, **human(seconds_ago=1)},  # filled in faster than a person can
+            {**base, "ft": human()["ft"]},  # no typing/tapping in the page
+            {**base, **human(), "full_name": "JZgFhQkPdlwMx"},
+            {**base, **human(), "full_name": "Visit https://cheap-pills.example"},
+            {**base, **human(), "message": "Buy now http://a.example and http://b.example"},
+        ]
+        for data in cases:
+            res = self.client.post("/contact/", data)
+            self.assertRedirects(res, reverse("thank_you"))
+        self.assertEqual(Enquiry.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+        # real names that look unusual still go through
+        for i, name in enumerate(("JOHNATHAN SMITH", "Pieter VanDerBerg", "Anna Müller", "Ng Strzelczyk")):
+            self.client.post("/contact/", {**base, **human(), "full_name": name, "email": f"p{i}@example.com"}, REMOTE_ADDR=f"10.0.0.{i}")
+        self.assertEqual(Enquiry.objects.count(), 4)
+
+    def test_repeats_and_floods_are_blocked(self):
+        data = {**human(), "form": "enquiry", "full_name": "Sam Lee", "email": "sam@example.com", "message": "Hi"}
+        self.client.post("/contact/", data)
+        self.client.post("/contact/", data)  # same message again
+        self.assertEqual(Enquiry.objects.count(), 1)
+        for i in range(5):
+            self.client.post("/contact/", {**data, "email": f"sam{i}@example.com"})
+        self.assertEqual(Enquiry.objects.count(), 3)  # max 3 per 10 minutes from one address
+
+    def test_form_has_bot_check_fields(self):
+        res = self.client.get("/contact/")
+        self.assertContains(res, 'name="ft"')
+        self.assertContains(res, "data-hm")
+
     def test_join_group_departure(self):
         res = self.client.post(
             "/group-departures/",
-            {"form": "enquiry", "departure_id": self.departure.pk, "full_name": "Sam", "email": "sam@example.com", "adults": 1},
+            {**human(), "form": "enquiry", "departure_id": self.departure.pk, "full_name": "Sam", "email": "sam@example.com", "adults": 1},
         )
         self.assertRedirects(res, reverse("thank_you"))
         enquiry = Enquiry.objects.get()
@@ -246,7 +290,7 @@ class SiteTests(TestCase):
         # booking from the itinerary page is linked to that departure
         res = self.client.post(
             f"{self.tour.get_absolute_url()}?departure={self.departure.pk}",
-            {"form": "enquiry", "departure_id": self.departure.pk, "full_name": "Ana", "email": "ana@example.com", "adults": 2},
+            {**human(), "form": "enquiry", "departure_id": self.departure.pk, "full_name": "Ana", "email": "ana@example.com", "adults": 2},
         )
         self.assertRedirects(res, reverse("thank_you"))
         enquiry = Enquiry.objects.get()

@@ -151,6 +151,15 @@
     pick(new Date().getMonth());
   }
 
+  // ---------------------------------------------------------------- Enquiry forms: mark that a person typed/tapped (bot check)
+  ["keydown", "pointerdown", "touchstart", "input"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      var form = e.target.closest && e.target.closest("form");
+      var flag = form && form.querySelector("[data-hm]");
+      if (flag) flag.value = "1";
+    }, { passive: true, capture: true });
+  });
+
   // ---------------------------------------------------------------- Auto-submit filter forms
   document.querySelectorAll("form[data-autosubmit]").forEach(function (form) {
     form.addEventListener("change", function (e) {

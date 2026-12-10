@@ -1,6 +1,7 @@
 {# Shared enquiry form. Options: compact (bool), show_interests (bool), submit_label, extra hidden inputs via block in caller #}
+{% load tour_tags %}
 {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-<input type="hidden" name="form" value="enquiry">
+<input type="hidden" name="form" value="enquiry">{% form_token %}
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <div class="form-grid{% if compact %} form-grid--compact{% endif %}">
   {% for field in form %}
