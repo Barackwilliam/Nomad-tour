@@ -283,6 +283,12 @@ class TourQuerySet(models.QuerySet):
         return self.filter(is_published=True, category__is_active=True)
 
 
+# Package addresses changed after launch: old slug -> new slug (old links 301-redirect).
+SLUG_RENAMES = {
+    "4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire": "4-days-tanzania-camping-safari-from-moshi",
+}
+
+
 class Tour(OptimisedImagesMixin, SEOFields):
     IMAGE_FIELDS = ("image",)
     image_widths = models.JSONField(default=dict, blank=True, editable=False)

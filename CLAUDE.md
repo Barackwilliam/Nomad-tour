@@ -97,6 +97,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - Bots kwenye fomu za booking: tabaka kadhaa bila captcha (honeypot, token iliyosainiwa + sekunde 3, alama ya JS kwamba mtu ameandika, maudhui yenye links/majina ya kubuni, max 3 kwa IP kila dakika 10 / 8 kwa siku, marudio). Bot inaonyeshwa "thank you" lakini haihifadhiwi wala email haitumwi; ikiendelea, hatua inayofuata ni Cloudflare Turnstile.
 - Hakuna reviews/rating za kubuni: Testimonials ni tupu hadi mteja aweke za kweli.
 - Anwani za site ya zamani (`*.php`) zina 301 redirect kwenda kurasa mpya, kwa ajili ya SEO.
+- Slug ya package ikibadilishwa, anwani ya zamani inawekwa kwenye `SLUG_RENAMES` (`tours/models.py`) ili ipate 301 redirect; `apply_updates` ndiyo inabadilisha slug.
 
 ## 📐 Conventions
 - Naming: Python snake_case, CSS BEM (`block__element--modifier`), slugs zenye maneno ya SEO.

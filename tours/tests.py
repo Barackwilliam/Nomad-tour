@@ -106,9 +106,14 @@ class SiteTests(TestCase):
         self.assertContains(res, "Our Promise to the School")
         self.assertContains(res, "<strong>10% of every agreed tour price")
         self.assertEqual(Tour.objects.get(slug="3-days-tanzania-camping-safari").title, "3 Days Tanzania Camping Safari")
-        camping = Tour.objects.get(slug="4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire")
-        self.assertEqual(camping.title, "4 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro")
-        self.assertContains(self.client.get(camping.get_absolute_url()), "<title>4 Days Tanzania Budget Camping Safari from Moshi &amp; Arusha")
+        camping = Tour.objects.get(slug="4-days-tanzania-camping-safari-from-moshi")
+        self.assertEqual(camping.title, "4 Days Tanzania Budget Camping Safari – Tarangire, Serengeti & Ngorongoro")
+        res = self.client.get(camping.get_absolute_url())
+        self.assertContains(res, "<title>4-Day Tanzania Camping Safari from Moshi | Nomad Explorer Tours</title>")
+        self.assertContains(res, "<strong>Nomad Explorer Tours</strong>, a locally owned, Maasai-led")
+        self.assertContains(res, "people who call it home.")
+        old = f"/{camping.category.slug}/4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire/"
+        self.assertRedirects(self.client.get(old), camping.get_absolute_url(), status_code=301)
         # a title edited later in the dashboard is kept
         camping.title = "My own title"
         camping.save()

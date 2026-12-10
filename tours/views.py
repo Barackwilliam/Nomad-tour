@@ -17,7 +17,7 @@ from . import mailer, seo, spam
 from .cache import cached
 from .seasons import SEASONS
 from .forms import EnquiryForm
-from .models import FAQ, Category, GroupDeparture, Page, SiteSettings, Testimonial, Tour
+from .models import SLUG_RENAMES, FAQ, Category, GroupDeparture, Page, SiteSettings, Testimonial, Tour
 
 log = logging.getLogger("tours")
 
@@ -350,6 +350,8 @@ def tour_detail(request, category_slug, slug):
 
     data = cached(f"tour:{slug}", load)
     if data is None:
+        if slug in SLUG_RENAMES:  # old address of a renamed package
+            return redirect(f"/{category_slug}/{SLUG_RENAMES[slug]}/", permanent=True)
         raise Http404
     tour = data["tour"]
     if tour.category.slug != category_slug:

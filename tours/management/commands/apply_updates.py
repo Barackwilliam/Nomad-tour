@@ -11,17 +11,35 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from tours import cache as content_cache
-from tours.models import Category, Tour, TourDay, TourImage, TourPrice
+from tours.models import SLUG_RENAMES, Category, Tour, TourDay, TourImage, TourPrice
 
 SEED = Path(__file__).resolve().parents[2] / "seed"
 
 # slug: {field: (old value, new value)}  -- title is the page's H1 heading
 SEO = {
-    "4-days-budget-camping-safari-serengeti-ngorongoro-and-tarangire": {
-        "meta_title": ("", "4 Days Tanzania Budget Camping Safari from Moshi & Arusha"),
+    "4-days-tanzania-camping-safari-from-moshi": {
+        "meta_title": (
+            ("", "4 Days Tanzania Budget Camping Safari from Moshi & Arusha"),
+            "4-Day Tanzania Camping Safari from Moshi",  # the site adds " | Nomad Explorer Tours"
+        ),
         "title": (
-            "4 Days Budget Camping Safari – Serengeti, Ngorongoro & Tarangire",
-            "4 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro",
+            (
+                "4 Days Budget Camping Safari – Serengeti, Ngorongoro & Tarangire",
+                "4 Days Tanzania Camping Safari – Tarangire, Serengeti & Ngorongoro",
+            ),
+            "4 Days Tanzania Budget Camping Safari – Tarangire, Serengeti & Ngorongoro",
+        ),
+        "overview": (
+            "This is a short 4 Days Tanzania camping tour perfect for the budget traveller, in 4 Days Tanzania Budget "
+            "Camping safari, you visit Tarangire National Park or Lake Manyara National Park, Serengeti National Park "
+            "and the Ngorongoro Crater.",
+            "Discover Tanzania with **Nomad Explorer Tours**, a locally owned, Maasai-led tour operator based in Moshi "
+            "and Arusha. Our 4-day Tanzania budget camping safari takes you through Tarangire National Park, the famous "
+            "Serengeti National Park and the spectacular Ngorongoro Crater.\n\n"
+            "Enjoy incredible wildlife experiences, professional local safari guides, comfortable camping arrangements "
+            "and personalized service at an affordable price.\n\n"
+            "Book your Tanzania camping adventure directly with Nomad Explorer Tours and experience Tanzania with "
+            "people who call it home.",
         ),
         "meta_description": (
             "",
@@ -54,13 +72,16 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         changed = 0
         with transaction.atomic():
+            for old_slug, new_slug in SLUG_RENAMES.items():
+                if not Tour.objects.filter(slug=new_slug).exists():
+                    changed += Tour.objects.filter(slug=old_slug).update(slug=new_slug)
             for slug, fields in SEO.items():
                 tour = Tour.objects.filter(slug=slug).first()
                 if not tour:
                     continue
                 dirty = False
                 for field, (old, new) in fields.items():
-                    if getattr(tour, field) == old:
+                    if getattr(tour, field) in (old if isinstance(old, tuple) else (old,)):
                         setattr(tour, field, new)
                         dirty = True
                 if dirty:
