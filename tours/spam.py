@@ -30,6 +30,10 @@ RATE_LIMITS = [(600, 3), (24 * 3600, 8)]  # (window in seconds, max enquiries pe
 URL_RE = re.compile(r"(https?://|www\.|\[url|<a\s|\.(ru|xyz|top|click|link|shop)\b)", re.I)
 
 
+# Form-probing bots send placeholder names like "Test User" or "asdf".
+TEST_NAME_RE = re.compile(r"(test(ing)?|tester|test\s*user|user\s*test|asdf\w*|qwerty\w*|xxx+|aaa+|abc|sample|demo)", re.I)
+
+
 class Expired(Exception):
     """The page was open for days; not spam, but the visitor must send again."""
 
@@ -81,6 +85,11 @@ def check(request):
         return "random name"
     if sum(ch.isalpha() for ch in data.get("phone", "")) > 3:
         return "letters in phone"
+    if TEST_NAME_RE.fullmatch(name.strip()):
+        return "test name"
+    digits = re.sub(r"\D", "", data.get("phone", ""))
+    if re.search(r"(\d)\1{5,}", digits) or digits in ("1234567890", "0123456789"):
+        return "fake phone number"
 
     if age > MAX_AGE:
         raise Expired

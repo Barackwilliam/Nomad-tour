@@ -248,6 +248,9 @@ class SiteTests(TestCase):
             {**base, **human(), "full_name": "JZgFhQkPdlwMx"},
             {**base, **human(), "full_name": "Visit https://cheap-pills.example"},
             {**base, **human(), "message": "Buy now http://a.example and http://b.example"},
+            {**base, **human(), "full_name": "Test User", "phone": "+7 999 000 0000"},  # real bot from 09 Dec
+            {**base, **human(), "phone": "+79990000000"},
+            {**base, **human(), "full_name": "test"},
         ]
         for data in cases:
             res = self.client.post("/contact/", data)
