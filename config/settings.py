@@ -171,6 +171,10 @@ SITE_URL = (env("SITE_URL") or (f"https://{RENDER_HOST}" if RENDER_HOST else "ht
 # Brevo HTTPS API is used (BREVO_API_KEY). With EMAIL_HOST set, normal SMTP is used.
 # With neither, emails are only printed to the log.
 BREVO_API_KEY = env("BREVO_API_KEY", "")
+
+# Google reCAPTCHA v2 ("I'm not a robot") on the enquiry forms. Off while the keys are empty.
+RECAPTCHA_SITE_KEY = env("RECAPTCHA_SITE_KEY", "")
+RECAPTCHA_SECRET_KEY = env("RECAPTCHA_SECRET_KEY", "")
 EMAIL_HOST = env("EMAIL_HOST", "")
 EMAIL_PORT = int(env("EMAIL_PORT", "465"))
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")

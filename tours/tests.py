@@ -271,6 +271,32 @@ class SiteTests(TestCase):
             self.client.post("/contact/", {**data, "email": f"sam{i}@example.com"})
         self.assertEqual(Enquiry.objects.count(), 3)  # max 3 per 10 minutes from one address
 
+    def test_recaptcha(self):
+        from unittest import mock
+        import json as _json
+
+        data = {**human(), "form": "enquiry", "full_name": "Jane Doe", "email": "jane@example.com", "adults": 2}
+
+        class Res:
+            def __init__(self, ok): self.ok = ok
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return _json.dumps({"success": self.ok}).encode()
+
+        with self.settings(RECAPTCHA_SITE_KEY="site-key", RECAPTCHA_SECRET_KEY="secret"):
+            self.assertContains(self.client.get("/contact/"), 'data-captcha="site-key"')
+            res = self.client.post("/contact/", data)  # box not ticked
+            self.assertContains(res, "not a robot")
+            with mock.patch("urllib.request.urlopen", return_value=Res(False)):
+                self.client.post("/contact/", {**data, "g-recaptcha-response": "bad"})
+            self.assertEqual(Enquiry.objects.count(), 0)
+            with mock.patch("urllib.request.urlopen", return_value=Res(True)) as call:
+                res = self.client.post("/contact/", {**data, "g-recaptcha-response": "good"})
+            self.assertRedirects(res, reverse("thank_you"))
+            self.assertIn(b"secret=secret", call.call_args.kwargs["data"])
+        self.assertEqual(Enquiry.objects.count(), 1)
+        self.assertNotContains(self.client.get("/contact/"), "data-captcha")  # off without keys
+
     def test_form_has_bot_check_fields(self):
         res = self.client.get("/contact/")
         self.assertContains(res, 'name="ft"')

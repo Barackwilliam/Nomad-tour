@@ -82,6 +82,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_PASSWORD`: admin wa kwanza (ensure_admin)
 - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_SSL`, `EMAIL_USE_TLS`: SMTP ya cPanel
 - `BREVO_API_KEY`: badala ya SMTP (Render free plan inazuia SMTP)
+- `RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`: Google reCAPTCHA v2 kwenye fomu za enquiry (tupu = imezimwa)
 - `DEFAULT_FROM_EMAIL`, `EMAIL_FROM_NAME`, `ENQUIRY_NOTIFY_EMAIL`, `SEND_CUSTOMER_CONFIRMATION`, `EMAIL_ASYNC`: email za enquiry
 - `CACHE_DIR`, `LOG_LEVEL`, `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`: hiari
 
@@ -94,7 +95,7 @@ DEBUG=1 python manage.py test tours # tests (zote lazima zipite kabla ya push)
 - Group departures zinaonyeshwa kuanzia leo hadi 31 Des ya `departures_year` (2027); kila tarehe inafungua itinerary ya package yake; deposit ya group departures ni 10% (mteja anaweza kubadilisha kwa kila tarehe).
 - Email: SMTP ya cPanel kama `EMAIL_HOST` ipo, Brevo kama `BREVO_API_KEY` ipo; zinatumwa kwa background na kushindwa kwake hakupotezi enquiry.
 - Tawk.to inapakiwa sekunde 3.5 baada ya ukurasa kumaliza na iko chini kushoto, ili isipunguze kasi wala kufunika kitufe cha WhatsApp.
-- Bots kwenye fomu za booking: tabaka kadhaa bila captcha (honeypot, token iliyosainiwa + sekunde 3, alama ya JS kwamba mtu ameandika, maudhui yenye links/majina ya kubuni au "Test User"/namba za uongo kama +79990000000, max 3 kwa IP kila dakika 10 / 8 kwa siku, marudio). Bot inaonyeshwa "thank you" lakini haihifadhiwi wala email haitumwi; ikiendelea, hatua inayofuata ni Cloudflare Turnstile.
+- Bots kwenye fomu za booking: tabaka kadhaa bila captcha (honeypot, token iliyosainiwa + sekunde 3, alama ya JS kwamba mtu ameandika, maudhui yenye links/majina ya kubuni au "Test User"/namba za uongo kama +79990000000, max 3 kwa IP kila dakika 10 / 8 kwa siku, marudio). Bot inaonyeshwa "thank you" lakini haihifadhiwi wala email haitumwi. Juu ya hayo, Google reCAPTCHA v2 ("I'm not a robot"): script inapakiwa tu mtu akianza kujaza fomu, ili kurasa zibaki fast; Google ikishindwa kujibu, enquiry inapita (isipotee).
 - Hakuna reviews/rating za kubuni: Testimonials ni tupu hadi mteja aweke za kweli.
 - Anwani za site ya zamani (`*.php`) zina 301 redirect kwenda kurasa mpya, kwa ajili ya SEO.
 - Slug ya package ikibadilishwa, anwani ya zamani inawekwa kwenye `SLUG_RENAMES` (`tours/models.py`) ili ipate 301 redirect; `apply_updates` ndiyo inabadilisha slug.
@@ -124,11 +125,12 @@ Inaendelea:
 - Picha mbili kutoka WhatsApp (simba jike, chui) ni 1000px, zinaonekana laini kidogo kwenye skrini kubwa.
 
 ## 🎯 Hatua zinazofuata (kwa kipaumbele)
-1. Mteja aweke code ya Tawk.to (Site settings → SEO & analytics → Tawk.to live chat).
-2. Mteja athibitishe: bei ya Solo na included/excluded (park fees?) ya package ya siku 12, na kama siku 9–11 ni camping.
-3. Mteja athibitishe tarehe 53 za group departures nilizopanga (3 tu ndizo zilitoka site ya zamani) na bei za "Price on request".
-4. Kuweka reviews halisi za TripAdvisor na rating; picha za Kilimanjaro, Zanzibar na timu kama zipo.
-5. Google Search Console + Analytics (`google_site_verification`, `google_analytics_id` kwenye Site settings).
-6. Kushauri Render Starter plan ili site isilale.
+1. Kuweka keys za reCAPTCHA kwenye Render Environment (`RECAPTCHA_SITE_KEY`, `RECAPTCHA_SECRET_KEY`).
+2. Mteja aweke code ya Tawk.to (Site settings → SEO & analytics → Tawk.to live chat).
+3. Mteja athibitishe: bei ya Solo na included/excluded (park fees?) ya package ya siku 12, na kama siku 9–11 ni camping.
+4. Mteja athibitishe tarehe 53 za group departures nilizopanga (3 tu ndizo zilitoka site ya zamani) na bei za "Price on request".
+5. Kuweka reviews halisi za TripAdvisor na rating; picha za Kilimanjaro, Zanzibar na timu kama zipo.
+6. Google Search Console + Analytics (`google_site_verification`, `google_analytics_id` kwenye Site settings).
+7. Kushauri Render Starter plan ili site isilale.
 
-Ilisasishwa mwisho: 2026-12-10
+Ilisasishwa mwisho: 2026-12-14

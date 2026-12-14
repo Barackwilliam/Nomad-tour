@@ -152,6 +152,10 @@ def handle_enquiry(request, source, tour=None, departure=None):
     if reason:
         spam.log_blocked(request, reason)
         return form, redirect("thank_you")
+    if not spam.captcha_ok(request):
+        spam.log_blocked(request, "reCAPTCHA")
+        messages.error(request, "Please tick the box “I'm not a robot” and send again.")
+        return form, None
     if form.is_valid():
         reason = spam.check_volume(request)
         if reason:

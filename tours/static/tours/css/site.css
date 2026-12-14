@@ -862,3 +862,8 @@ a.dep-item__name:hover { color: var(--accent-dark); text-decoration: underline; 
 .tour-details hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .tour-details strong { color: var(--ink); }
 .ticks li span strong { color: var(--ink); }
+
+/* Google reCAPTCHA box above the send button (loaded when the visitor starts filling the form) */
+.captcha { min-height: 78px; margin: 0 0 14px; display: flex; justify-content: center; }
+.captcha:empty { min-height: 0; margin: 0; }
+.captcha--ask { outline: 2px solid #c0392b; outline-offset: 4px; border-radius: 4px; }

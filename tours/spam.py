@@ -13,6 +13,9 @@ Bots get the normal "thank you" page, so they don't learn they were blocked,
 but nothing is saved and no email is sent.
 """
 import hashlib
+import json
+import urllib.parse
+import urllib.request
 import logging
 import re
 import time
@@ -22,6 +25,7 @@ from django.core.cache import cache
 
 log = logging.getLogger("tours")
 
+VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify"
 SALT = "tours.enquiry-form"
 MIN_SECONDS = 3  # nobody fills in name + email faster than this
 MAX_AGE = 3 * 24 * 3600  # older forms ask the visitor to send again
@@ -115,6 +119,26 @@ def check_volume(request):
             except ValueError:
                 cache.set(key, 1, window)
     return None
+
+
+def captcha_ok(request):
+    """Check Google reCAPTCHA. True when it passed (or reCAPTCHA is not set up)."""
+    from django.conf import settings
+
+    if not settings.RECAPTCHA_SECRET_KEY:
+        return True
+    token = request.POST.get("g-recaptcha-response", "")
+    if not token:
+        return False
+    body = urllib.parse.urlencode(
+        {"secret": settings.RECAPTCHA_SECRET_KEY, "response": token, "remoteip": _client_ip(request)}
+    ).encode()
+    try:
+        with urllib.request.urlopen(VERIFY_URL, data=body, timeout=8) as res:
+            return bool(json.loads(res.read()).get("success"))
+    except Exception:  # Google unreachable: don't lose a real booking, the other checks still apply
+        log.exception("reCAPTCHA check failed, letting the enquiry through")
+        return True
 
 
 def log_blocked(request, reason):

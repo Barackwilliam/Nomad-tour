@@ -40,6 +40,10 @@ services:
         sync: false
       - key: BREVO_API_KEY
         sync: false
+      - key: RECAPTCHA_SITE_KEY
+        sync: false
+      - key: RECAPTCHA_SECRET_KEY
+        sync: false
       - key: DEFAULT_FROM_EMAIL
         value: info@nomadexplorertours.com
       - key: ENQUIRY_NOTIFY_EMAIL

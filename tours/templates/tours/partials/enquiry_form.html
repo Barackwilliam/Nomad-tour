@@ -24,5 +24,6 @@
     {% endif %}
   {% endfor %}
 </div>
+{% if RECAPTCHA_SITE_KEY %}<div class="captcha" data-captcha="{{ RECAPTCHA_SITE_KEY }}"></div>{% endif %}
 <button type="submit" class="btn btn--accent btn--block btn--lg">{{ submit_label|default:"Send enquiry" }}</button>
 <p class="form-note"><svg class="i"><use href="#i-shield"/></svg>No payment now. We reply within 24 hours with availability and a free quote.</p>

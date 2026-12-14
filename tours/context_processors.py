@@ -33,6 +33,7 @@ def site(request):
             lambda: list(Page.objects.filter(is_published=True, show_in_footer=True).order_by("order")[:8]),
         ),
         "SITE_URL": settings.SITE_URL,
+        "RECAPTCHA_SITE_KEY": settings.RECAPTCHA_SITE_KEY,
         "current_year": datetime.date.today().year,
         "canonical_url": settings.SITE_URL + request.path,
     }

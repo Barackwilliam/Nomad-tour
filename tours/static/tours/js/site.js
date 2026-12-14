@@ -160,6 +160,42 @@
     }, { passive: true, capture: true });
   });
 
+  // ---------------------------------------------------------------- Google reCAPTCHA: loaded only when someone starts a form (keeps pages fast)
+  var captchaState = 0;  // 0 not loaded, 1 loading, 2 ready
+  function renderCaptchas() {
+    document.querySelectorAll("[data-captcha]").forEach(function (box) {
+      if (!box.hasAttribute("data-rendered")) {
+        box.setAttribute("data-rendered", "");
+        window.grecaptcha.render(box, { sitekey: box.getAttribute("data-captcha") });
+      }
+    });
+  }
+  window.nomadCaptchaReady = function () { captchaState = 2; renderCaptchas(); };
+  function loadCaptcha() {
+    if (captchaState) return;
+    captchaState = 1;
+    var s = document.createElement("script");
+    s.src = "https://www.google.com/recaptcha/api.js?onload=nomadCaptchaReady&render=explicit";
+    s.async = true; s.defer = true;
+    document.head.appendChild(s);
+  }
+  if (document.querySelector("[data-captcha]")) {
+    document.addEventListener("focusin", function (e) {
+      if (e.target.closest && e.target.closest("form") && e.target.closest("form").querySelector("[data-captcha]")) loadCaptcha();
+    });
+    document.addEventListener("submit", function (e) {
+      var box = e.target.querySelector("[data-captcha]");
+      if (!box) return;
+      var answer = e.target.querySelector("[name=g-recaptcha-response]");
+      if (!answer || !answer.value) {
+        e.preventDefault();
+        loadCaptcha();
+        box.scrollIntoView({ block: "center", behavior: "smooth" });
+        box.classList.add("captcha--ask");
+      }
+    }, true);
+  }
+
   // ---------------------------------------------------------------- Auto-submit filter forms
   document.querySelectorAll("form[data-autosubmit]").forEach(function (form) {
     form.addEventListener("change", function (e) {
